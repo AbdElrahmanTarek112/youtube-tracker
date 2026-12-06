@@ -1,0 +1,199 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <link rel="icon" href="assets/youtube.svg" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>YouTube Database</title>
+    <link rel="stylesheet" href="css/styles.css" />
+  </head>
+  <body>
+    <!-- Header -->
+    <header>
+      <div class="logo">
+        <svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor">
+          <path
+            d="M23.495 6.205a3.007 3.007 0 0 0-2.088-2.088c-1.87-.501-9.396-.501-9.396-.501s-7.507-.01-9.396.501A3.007 3.007 0 0 0 .527 6.205a31.247 31.247 0 0 0-.522 5.805 31.247 31.247 0 0 0 .522 5.783 3.007 3.007 0 0 0 2.088 2.088c1.868.502 9.396.502 9.396.502s7.506 0 9.396-.502a3.007 3.007 0 0 0 2.088-2.088 31.247 31.247 0 0 0 .5-5.783 31.247 31.247 0 0 0-.5-5.805zM9.609 15.601V8.408l6.264 3.602z"
+          />
+        </svg>
+        YT Database
+      </div>
+
+      <div class="search-bar">
+        <input
+          id="urlInput"
+          type="text"
+          placeholder="Paste a YouTube video or playlist URL..."
+        />
+        <button id="addBtn" onclick="addVideo()">
+          <span id="addBtnText">+ Add Video</span>
+        </button>
+      </div>
+
+      <span class="header-count" id="headerCount">0 videos</span>
+      <button class="cloud-btn" id="cloudBtn" onclick="openCloudModal()">☁ Sign in</button>
+    </header>
+
+    <!-- Main -->
+    <div class="main">
+      <!-- Sidebar -->
+      <aside class="sidebar">
+        <div class="sidebar-title">Library</div>
+        <div id="statusList"></div>
+        <hr class="sidebar-divider" />
+        <div class="sidebar-title">Filter by Tag</div>
+        <div class="tag-item active" onclick="setTag(null)" id="tag-all">
+          <span>All Videos</span>
+          <span class="tag-count" id="tag-all-count">0</span>
+        </div>
+        <hr class="sidebar-divider" />
+        <div id="tagList"></div>
+      </aside>
+
+      <!-- Content -->
+      <div class="content">
+        <div class="toolbar">
+          <input
+            id="searchInput"
+            class="toolbar-search"
+            type="text"
+            placeholder="Search your videos..."
+          />
+          <div class="toolbar-left" id="toolbarLeft"></div>
+          <select id="sortSelect" class="toolbar-select">
+            <option value="newest">Newest first</option>
+            <option value="oldest">Oldest first</option>
+            <option value="title">Title A–Z</option>
+            <option value="author">Author A–Z</option>
+            <option value="shortest">Shortest first</option>
+            <option value="longest">Longest first</option>
+          </select>
+          <button class="view-btn" onclick="randomPick()" title="Open a random unwatched video">
+            🎲 Surprise me
+          </button>
+          <button
+            class="view-btn"
+            id="exportBtn"
+            onclick="exportData()"
+            title="Export your database as a JSON file"
+          >
+            ⭳ Export
+          </button>
+          <button
+            class="view-btn"
+            id="importBtn"
+            onclick="document.getElementById('importFile').click()"
+            title="Import a previously exported JSON file"
+          >
+            ⭱ Import
+          </button>
+          <input
+            type="file"
+            id="importFile"
+            accept="application/json"
+            style="display: none"
+          />
+          <div class="view-toggle">
+            <button
+              class="view-btn active"
+              id="gridBtn"
+              onclick="setView('grid')"
+              title="Grid view"
+            >
+              ⊞
+            </button>
+            <button
+              class="view-btn"
+              id="listBtn"
+              onclick="setView('list')"
+              title="List view"
+            >
+              ☰
+            </button>
+          </div>
+        </div>
+
+        <div id="grid"></div>
+
+        <div id="emptyState">
+          <svg
+            width="60"
+            height="60"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="1"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+          >
+            <path
+              d="M22.54 6.42a2.78 2.78 0 0 0-1.95-1.96C18.88 4 12 4 12 4s-6.88 0-8.59.46a2.78 2.78 0 0 0-1.95 1.96A29 29 0 0 0 1 12a29 29 0 0 0 .46 5.58A2.78 2.78 0 0 0 3.41 19.6C5.12 20 12 20 12 20s6.88 0 8.59-.46a2.78 2.78 0 0 0 1.95-1.96A29 29 0 0 0 23 12a29 29 0 0 0-.46-5.58z"
+            />
+            <polygon points="9.75 15.02 15.5 12 9.75 8.98 9.75 15.02" />
+          </svg>
+          <h2>No videos yet</h2>
+          <p>Paste a YouTube link above to start building your database</p>
+        </div>
+      </div>
+    </div>
+
+    <!-- Status bar -->
+    <div id="statusBar"></div>
+
+    <!-- Tag modal -->
+    <div class="modal-overlay" id="tagModal" onclick="closeModal(event)">
+      <div class="modal">
+        <h3>Add tags</h3>
+        <div class="modal-sub" id="tagModalVideo"></div>
+        <input
+          id="tagInput"
+          type="text"
+          placeholder="Type to search or create a tag…"
+          maxlength="40"
+          autocomplete="off"
+        />
+        <div class="tm-label"><span>On this video</span></div>
+        <div class="tm-row" id="tagApplied"></div>
+        <div class="tm-label">
+          <span>Click a tag to add it</span>
+          <button class="tm-link" id="tagManageBtn" onclick="toggleTagManage()">Manage</button>
+        </div>
+        <div id="quickTags" class="tm-row"></div>
+        <div class="modal-btns">
+          <span class="tm-hint">↑↓ move · Enter add · “,” create new</span>
+          <button
+            class="btn btn-primary"
+            onclick="document.getElementById('tagModal').classList.remove('open')"
+          >
+            Done
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Cloud account modal -->
+    <div class="modal-overlay" id="cloudModal" onclick="closeCloudModal(event)">
+      <div class="modal">
+        <h3>Cloud sync</h3>
+        <div id="cloudBody"></div>
+      </div>
+    </div>
+
+    <!-- Hidden container for the YouTube IFrame players used only to read durations -->
+    <div
+      id="durationPlayerHost"
+      style="
+        position: absolute;
+        opacity: 0;
+        pointer-events: none;
+        left: -9999px;
+        top: -9999px;
+      "
+    ></div>
+
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
+    <script src="js/config.js"></script>
+    <script src="js/app.js"></script>
+    <script src="js/cloud.js"></script>
+  </body>
+</html>
